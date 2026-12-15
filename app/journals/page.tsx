@@ -344,6 +344,7 @@ export default function JournalPage() {
         >
           Explore the shop <ArrowRight size={17} />
         </Link>
+        
       </section>
     </main>
   );

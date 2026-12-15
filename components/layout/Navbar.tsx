@@ -149,7 +149,7 @@ export default function Navbar() {
             </Link>
 
             <Link
-              href="/blog"
+              href="/journals"
               className="transition hover:text-[#065617]"
             >
               Journal

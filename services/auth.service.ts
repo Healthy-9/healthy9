@@ -2,6 +2,7 @@
 import type {
   AuthResponse,
   LoginPayload,
+  RegisterPayload,
   SendOtpPayload,
   VerifyOtpPayload,
 } from "@/types/auth";
@@ -80,5 +81,26 @@ export const authService = {
         
         return data;
     },
+
+
+async forgotPassword(payload: { email: string }) {
+  const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Unable to process your request.");
+  }
+
+  return data;
+},
+
     
 };

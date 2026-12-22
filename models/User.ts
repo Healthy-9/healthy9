@@ -37,14 +37,18 @@ const userSchema = new Schema<IUser>(
       trim: true,
     },
 
+    // password: {
+    //   type: String,
+    //   required: function () {
+    //     return !this.googleId;
+    //   },
+    //   select: false,
+    // },
     password: {
       type: String,
-      required: function () {
-        return !this.googleId;
-      },
+      required: [true, "Password is required"],
       select: false,
     },
-
     // isEmailVerified: {
     //   type: Boolean,
     //   default: false,

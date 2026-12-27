@@ -51,7 +51,11 @@ export default function LoginForm() {
   const handlePasswordLogin = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
+    
     e.preventDefault();
+
+    if (loading) return;
+    
     setError("");
     setSuccess("");
 
@@ -82,8 +86,15 @@ export default function LoginForm() {
         throw new Error(response.message || "Login failed.");
       }
 
-      router.push("/account");
-      router.refresh();
+      setIdentifier("");
+      setPassword("");
+      setShowPassword(false);
+      setError("");
+      setSuccess("");
+
+      // router.replace("/account");
+      // router.refresh();
+      window.location.replace("/account");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to login."
@@ -153,8 +164,9 @@ export default function LoginForm() {
         throw new Error(response.message || "OTP verification failed.");
       }
 
-      router.push("/account");
-      router.refresh();
+      // router.push("/account");
+      // router.refresh();
+      window.location.replace("/account");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "OTP verification failed."

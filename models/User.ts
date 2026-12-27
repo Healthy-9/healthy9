@@ -6,6 +6,7 @@ export interface IUser {
   email: string;
   mobile: string;
   password: string;
+  role: "customer" | "admin";
   isEmailVerified: boolean;
   googleId?: string;
   createdAt?: Date;
@@ -28,7 +29,6 @@ const userSchema = new Schema<IUser>(
       unique: true,
       lowercase: true,
       trim: true,
-      index: true,
     },
 
     mobile: {
@@ -37,22 +37,23 @@ const userSchema = new Schema<IUser>(
       trim: true,
     },
 
-    // password: {
-    //   type: String,
-    //   required: function () {
-    //     return !this.googleId;
-    //   },
-    //   select: false,
-    // },
     password: {
       type: String,
       required: [true, "Password is required"],
       select: false,
     },
-    // isEmailVerified: {
-    //   type: Boolean,
-    //   default: false,
-    // },
+
+    role: {
+      type: String,
+      enum: ["customer", "admin"],
+      default: "customer",
+      required: true,
+    },
+
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
 
     googleId: {
       type: String,
@@ -66,6 +67,7 @@ const userSchema = new Schema<IUser>(
 );
 
 const User: Model<IUser> =
-  mongoose.models.User || mongoose.model<IUser>("User", userSchema);
+  mongoose.models.User ||
+  mongoose.model<IUser>("User", userSchema);
 
 export default User;

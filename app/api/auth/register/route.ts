@@ -89,9 +89,9 @@ export async function POST(request: NextRequest) {
       email,
       mobile,
       password: hashedPassword,
+       role: "customer",
       isEmailVerified: false,
     });
-console.log(user)
     return NextResponse.json(
       {
         success: true,

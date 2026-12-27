@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Search,
@@ -13,8 +14,8 @@ import {
   ArrowRight,
   LogIn,
   UserPlus,
+  LogOut,
 } from "lucide-react";
-
 const shopMenuItems = [
   { name: "All Products", slug: "/shop" },
   { name: "Marine Collagen Mango", slug: "/shop/marine-collagen-mango" },
@@ -33,6 +34,14 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+
+  const pathname = usePathname();
+
+  const router = useRouter();
+
+  const [session, setSession] = useState<
+    "loading" | "guest" | "customer" | "admin"
+  >("loading");
 
   const shopRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -57,6 +66,72 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
+
+
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkSession() {
+      try {
+        const response = await fetch("/api/auth/session", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        const data = await response.json();
+
+        if (!active) return;
+
+        if (data.authenticated && data.role === "admin") {
+          setSession("admin");
+        } else if (data.authenticated && data.role === "customer") {
+          setSession("customer");
+        } else {
+          setSession("guest");
+        }
+      } catch {
+        if (active) setSession("guest");
+      }
+    }
+
+    checkSession();
+
+    window.addEventListener("focus", checkSession);
+
+    return () => {
+      active = false;
+      window.removeEventListener("focus", checkSession);
+    };
+  }, [pathname]);
+
+
+  const handleLogout = async () => {
+    try {
+      const endpoint =
+        session === "admin"
+          ? "/api/admin/logout"
+          : "/api/auth/logout";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setSession("guest");
+      setAccountOpen(false);
+      setMobileOpen(false);
+
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   // Prevent background scrolling when mobile menu is open
   useEffect(() => {
@@ -125,18 +200,16 @@ export default function Navbar() {
                 Shop
                 <ChevronDown
                   size={15}
-                  className={`transition-transform duration-300 ${
-                    shopOpen ? "rotate-180" : ""
-                  }`}
+                  className={`transition-transform duration-300 ${shopOpen ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
               <div
-                className={`absolute left-0 top-full z-50 w-64 pt-3 transition-all duration-200 ${
-                  shopOpen
-                    ? "visible translate-y-0 opacity-100"
-                    : "invisible pointer-events-none -translate-y-2 opacity-0"
-                }`}
+                className={`absolute left-0 top-full z-50 w-64 pt-3 transition-all duration-200 ${shopOpen
+                  ? "visible translate-y-0 opacity-100"
+                  : "invisible pointer-events-none -translate-y-2 opacity-0"
+                  }`}
               >
                 <div className="rounded-xl border border-gray-100 bg-white p-3 shadow-xl">
                   {shopMenuItems.map((item) => (
@@ -172,61 +245,114 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Account Dropdown */}
-            <div ref={accountRef} className="relative hidden lg:block">
-              <button
-                type="button"
-                onClick={() => setAccountOpen((prev) => !prev)}
-                aria-label="Account menu"
-                aria-expanded={accountOpen}
-                className="flex items-center gap-2 transition hover:text-[#065617]"
-              >
-                <UserRound size={21} strokeWidth={1.6} />
-                <span className="text-sm font-medium">Account</span>
-                <ChevronDown
-                  size={14}
-                  className={`transition-transform ${
-                    accountOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+            {session !== "loading" && (
+              <div ref={accountRef} className="relative hidden lg:block">
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen((prev) => !prev)}
+                  aria-label="Account menu"
+                  aria-expanded={accountOpen}
+                  className="flex items-center gap-2 transition hover:text-[#065617]"
+                >
+                  <UserRound size={21} strokeWidth={1.6} />
+                  <span className="text-sm font-medium">Account</span>
+                  <ChevronDown
+                    size={14}
+                    className={accountOpen ? "rotate-180" : ""}
+                  />
+                </button>
 
-              <div
-                className={`absolute right-0 top-full z-50 w-52 pt-4 transition-all duration-200 ${
-                  accountOpen
+                <div
+                  className={`absolute right-0 top-full z-50 w-52 pt-4 transition-all duration-200 ${accountOpen
                     ? "visible translate-y-0 opacity-100"
                     : "invisible pointer-events-none -translate-y-2 opacity-0"
-                }`}
-              >
-                <div className="rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
-                  <Link
-                    href="/login"
-                    onClick={() => setAccountOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
-                  >
-                    <LogIn size={17} />
-                    Sign In
-                  </Link>
+                    }`}
+                >
+                  <div className="rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
+                    {session === "guest" && (
+                      <>
+                        <Link
+                          href="/login"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          <LogIn size={17} />
+                          Sign In
+                        </Link>
 
-                  <Link
-                    href="/register"
-                    onClick={() => setAccountOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
-                  >
-                    <UserPlus size={17} />
-                    Create Account
-                  </Link>
+                        <Link
+                          href="/register"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          <UserPlus size={17} />
+                          Create Account
+                        </Link>
+                      </>
+                    )}
+
+                    {session === "customer" && (
+                      <>
+                        <Link
+                          href="/account"
+                          onClick={() => setAccountOpen(false)}
+                          className="block rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          My Account
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          <LogOut size={17} />
+                          Logout
+                        </button>
+                      </>
+                    )}
+
+                    {session === "admin" && (
+                      <>
+                        <Link
+                          href="/healthy9-control-panel/dashboard"
+                          onClick={() => setAccountOpen(false)}
+                          className="block rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          Admin Dashboard
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-[#edf3ed] hover:text-[#065617]"
+                        >
+                          <LogOut size={17} />
+                          Logout
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Mobile Account Icon */}
-            <Link
-              href="/login"
-              aria-label="Login"
-              className="lg:hidden"
-            >
-              <UserRound size={21} strokeWidth={1.6} />
-            </Link>
+            {session !== "loading" && (
+              <Link
+                href={
+                  session === "admin"
+                    ? "/healthy9-control-panel/dashboard"
+                    : session === "customer"
+                      ? "/account"
+                      : "/login"
+                }
+                aria-label="Account"
+                className="lg:hidden"
+              >
+                <UserRound size={21} strokeWidth={1.6} />
+              </Link>
+            )}
 
             {/* Cart */}
             <Link
@@ -257,11 +383,10 @@ export default function Navbar() {
 
       {/* Full Screen Mobile Navigation */}
       <div
-        className={`fixed inset-0 z-[100] bg-[#f8f8f4] lg:hidden transition-all duration-300 ease-in-out ${
-          mobileOpen
-            ? "visible translate-x-0 opacity-100"
-            : "invisible translate-x-full opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-[100] bg-[#f8f8f4] lg:hidden transition-all duration-300 ease-in-out ${mobileOpen
+          ? "visible translate-x-0 opacity-100"
+          : "invisible translate-x-full opacity-0 pointer-events-none"
+          }`}
         aria-hidden={!mobileOpen}
       >
         <div className="flex h-full flex-col">
@@ -314,18 +439,16 @@ export default function Navbar() {
                   Shop
                   <ChevronDown
                     size={20}
-                    className={`transition-transform duration-300 ${
-                      shopOpen ? "rotate-180" : ""
-                    }`}
+                    className={`transition-transform duration-300 ${shopOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
                 <div
-                  className={`grid transition-all duration-300 ${
-                    shopOpen
-                      ? "grid-rows-[1fr] opacity-100 mt-4"
-                      : "grid-rows-[0fr] opacity-0"
-                  }`}
+                  className={`grid transition-all duration-300 ${shopOpen
+                    ? "grid-rows-[1fr] opacity-100 mt-4"
+                    : "grid-rows-[0fr] opacity-0"
+                    }`}
                 >
                   <div className="overflow-hidden">
                     <div className="flex flex-col gap-4 border-l-2 border-[#065617] pl-5">
@@ -357,31 +480,75 @@ export default function Navbar() {
             </nav>
 
             {/* Account Section */}
-            <div className="mt-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#929992] mb-5">
-                Your Account
-              </p>
+            {session !== "loading" && (
+              <div className="mt-10">
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#929992]">
+                  Your Account
+                </p>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Link
-                  href="/login"
-                  onClick={closeMobileMenu}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-[#065617] px-4 py-4 text-sm font-semibold text-[#065617] transition hover:bg-[#edf3ed]"
-                >
-                  <LogIn size={18} />
-                  Sign In
-                </Link>
+                {session === "guest" && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <Link
+                      href="/login"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-2 rounded-xl border border-[#065617] px-4 py-4 text-sm font-semibold text-[#065617]"
+                    >
+                      <LogIn size={18} />
+                      Sign In
+                    </Link>
 
-                <Link
-                  href="/register"
-                  onClick={closeMobileMenu}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-[#065617] px-4 py-4 text-sm font-semibold text-white transition hover:bg-[#044512]"
-                >
-                  <UserPlus size={18} />
-                  Register
-                </Link>
+                    <Link
+                      href="/register"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-[#065617] px-4 py-4 text-sm font-semibold text-white"
+                    >
+                      <UserPlus size={18} />
+                      Register
+                    </Link>
+                  </div>
+                )}
+
+                {session === "customer" && (
+                  <div className="flex flex-col gap-3">
+                    <Link
+                      href="/account"
+                      onClick={closeMobileMenu}
+                      className="rounded-xl border border-[#065617] px-4 py-4 text-center text-sm font-semibold text-[#065617]"
+                    >
+                      My Account
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="rounded-xl bg-[#065617] px-4 py-4 text-sm font-semibold text-white"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+
+                {session === "admin" && (
+                  <div className="flex flex-col gap-3">
+                    <Link
+                      href="/healthy9-control-panel/dashboard"
+                      onClick={closeMobileMenu}
+                      className="rounded-xl border border-[#065617] px-4 py-4 text-center text-sm font-semibold text-[#065617]"
+                    >
+                      Admin Dashboard
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="rounded-xl bg-[#065617] px-4 py-4 text-sm font-semibold text-white"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Shop CTA */}
             <Link

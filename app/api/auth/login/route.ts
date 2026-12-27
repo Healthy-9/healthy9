@@ -1,10 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
-// import bcrypt from "bcrypt";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
-
-// import { connectDB } from "@/lib/db";
 import { connectDB } from "@/config/db";
 import User from "@/models/User";
 
@@ -34,6 +31,7 @@ export async function POST(request: NextRequest) {
     // Find user and explicitly include password
     const user = await User.findOne({
       email: identifier,
+      role: "customer",
     }).select("+password");
 
     // Generic error prevents revealing whether email exists
@@ -75,6 +73,7 @@ export async function POST(request: NextRequest) {
     const token = await new SignJWT({
       email: user.email,
       name: user.name,
+       role: user.role,
     })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(user._id.toString())
@@ -91,6 +90,7 @@ export async function POST(request: NextRequest) {
         name: user.name,
         email: user.email,
         mobile: user.mobile,
+        role: user.role,
       },
     });
 

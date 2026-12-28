@@ -2,7 +2,7 @@
 import mongoose, { Schema, Model } from "mongoose";
 
 // -----------------------------
-// PRODUCT INTERFACE
+// PRODUCT VARIANT INTERFACE
 // -----------------------------
 
 export interface IProductVariant {
@@ -11,8 +11,14 @@ export interface IProductVariant {
   sku: string;
   sachets: number;
   days: number;
-  price: number;
-  compareAtPrice?: number;
+
+  originalPrice: number;
+
+// Selected offer assigned to this particular variant.
+// Global offers are handled separately by the Offer model.
+offerId?: mongoose.Types.ObjectId;
+  // salePrice?: number;
+
   stock: number;
   sachetWeight?: number;
   packFormat?: string;
@@ -21,10 +27,18 @@ export interface IProductVariant {
   isActive: boolean;
 }
 
+// -----------------------------
+// INGREDIENT INTERFACE
+// -----------------------------
+
 export interface IProductIngredient {
   name: string;
   amount: string;
 }
+
+// -----------------------------
+// NUTRIENT INTERFACE
+// -----------------------------
 
 export interface IProductNutrient {
   name: string;
@@ -32,10 +46,18 @@ export interface IProductNutrient {
   approvedStatement: string;
 }
 
+// -----------------------------
+// FAQ INTERFACE
+// -----------------------------
+
 export interface IProductFAQ {
   question: string;
   answer: string;
 }
+
+// -----------------------------
+// PRODUCT INTERFACE
+// -----------------------------
 
 export interface IProduct {
   name: string;
@@ -101,6 +123,7 @@ const productVariantSchema = new Schema<IProductVariant>(
       type: String,
       required: true,
       trim: true,
+      lowercase: true,
     },
 
     sku: {
@@ -122,22 +145,31 @@ const productVariantSchema = new Schema<IProductVariant>(
       min: 1,
     },
 
-    price: {
+    originalPrice: {
       type: Number,
       required: true,
       min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: "Original price must be an integer in pence.",
+      },
     },
 
-    compareAtPrice: {
-      type: Number,
-      min: 0,
-    },
+    offerId: {
+  type: Schema.Types.ObjectId,
+  ref: "Offer",
+  default: null,
+},
 
     stock: {
       type: Number,
       required: true,
       default: 0,
       min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: "Stock must be a whole number.",
+      },
     },
 
     sachetWeight: {
@@ -145,9 +177,15 @@ const productVariantSchema = new Schema<IProductVariant>(
       min: 0,
     },
 
-    packFormat: String,
+    packFormat: {
+      type: String,
+      trim: true,
+    },
 
-    packDimensions: String,
+    packDimensions: {
+      type: String,
+      trim: true,
+    },
 
     isDefault: {
       type: Boolean,
@@ -161,6 +199,23 @@ const productVariantSchema = new Schema<IProductVariant>(
   },
   { _id: true }
 );
+
+// -----------------------------
+// VARIANT PRICE VALIDATION
+// -----------------------------
+
+// productVariantSchema.pre("validate", function () {
+//   if (
+//     this.salePrice !== undefined &&
+//     this.salePrice !== null &&
+//     this.salePrice >= this.originalPrice
+//   ) {
+//     this.invalidate(
+//       "salePrice",
+//       "Sale price must be lower than original price."
+//     );
+//   }
+// });
 
 // -----------------------------
 // INGREDIENT SCHEMA
@@ -260,6 +315,7 @@ const productSchema = new Schema<IProduct>(
     description: {
       type: String,
       required: true,
+      trim: true,
     },
 
     category: {
@@ -268,9 +324,15 @@ const productSchema = new Schema<IProduct>(
       trim: true,
     },
 
-    flavour: String,
+    flavour: {
+      type: String,
+      trim: true,
+    },
 
-    dosage: String,
+    dosage: {
+      type: String,
+      trim: true,
+    },
 
     images: {
       type: [String],
@@ -284,11 +346,29 @@ const productSchema = new Schema<IProduct>(
 
     variants: {
       type: [productVariantSchema],
-      validate: {
-        validator: (variants: IProductVariant[]) =>
-          variants.length > 0,
-        message: "At least one product variant is required.",
-      },
+      required: true,
+      validate: [
+        {
+          validator: (variants: IProductVariant[]) =>
+            variants.length > 0,
+          message: "At least one product variant is required.",
+        },
+        {
+          validator: (variants: IProductVariant[]) => {
+            const skus = variants.map((variant) =>
+              variant.sku.trim().toUpperCase()
+            );
+
+            return new Set(skus).size === skus.length;
+          },
+          message: "Duplicate SKU values are not allowed.",
+        },
+        {
+          validator: (variants: IProductVariant[]) =>
+            variants.filter((variant) => variant.isDefault).length <= 1,
+          message: "Only one default variant is allowed.",
+        },
+      ],
     },
 
     ingredients: {
@@ -308,27 +388,38 @@ const productSchema = new Schema<IProduct>(
         default: "pending",
       },
 
-      servingSize: String,
+      servingSize: {
+        type: String,
+        trim: true,
+      },
 
-      data: [
-        {
-          name: String,
-          amount: String,
-          _id: false,
-        },
-      ],
+      data: {
+        type: [
+          {
+            name: String,
+            amount: String,
+            _id: false,
+          },
+        ],
+        default: [],
+      },
     },
 
     howToUse: {
       type: String,
       required: true,
+      trim: true,
     },
 
-    taste: String,
+    taste: {
+      type: String,
+      trim: true,
+    },
 
     fullIngredients: {
       type: String,
       required: true,
+      trim: true,
     },
 
     allergens: {
@@ -346,9 +437,15 @@ const productSchema = new Schema<IProduct>(
       default: [],
     },
 
-    shelfLife: String,
+    shelfLife: {
+      type: String,
+      trim: true,
+    },
 
-    storageInstructions: String,
+    storageInstructions: {
+      type: String,
+      trim: true,
+    },
 
     faqs: {
       type: [faqSchema],
@@ -372,6 +469,10 @@ const productSchema = new Schema<IProduct>(
     timestamps: true,
   }
 );
+
+// -----------------------------
+// PRODUCT MODEL
+// -----------------------------
 
 const Product: Model<IProduct> =
   mongoose.models.Product ||

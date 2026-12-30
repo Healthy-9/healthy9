@@ -90,11 +90,11 @@ export default function UserDashboard({
 
                             <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold">
-                                    {user.name}
+                                    {user?.name}
                                 </p>
 
                                 <p className="truncate text-xs text-gray-500">
-                                    {user.email}
+                                    {user?.email}
                                 </p>
                             </div>
 

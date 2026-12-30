@@ -163,9 +163,9 @@ export default function AdminLoginPage() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-gray-400 mt-6">
+        {/* <p className="text-center text-xs text-gray-400 mt-6">
           © {new Date().getFullYear()} Healthy9. All rights reserved.
-        </p>
+        </p> */}
 
       </div>
     </main>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -94,6 +93,11 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // CART STATES
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
+  const [cartAdded, setCartAdded] = useState(false);
+
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -140,6 +144,53 @@ export default function ProductDetailPage() {
       fetchProduct();
     }
   }, [slug]);
+
+  // ADD TO CART
+  const handleAddToCart = async () => {
+    if (!product || !selectedVariant) return;
+
+    setAddingToCart(true);
+    setCartMessage("");
+    setCartAdded(false);
+
+    try {
+      const response = await fetch("/api/cart", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          productId: product._id,
+          variantId: selectedVariant._id,
+          quantity,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.status === 401) {
+        throw new Error("Please sign in to add products to your cart.");
+      }
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to add product to cart."
+        );
+      }
+
+      setCartAdded(true);
+      setCartMessage("Product successfully added to your cart.");
+    } catch (err) {
+      setCartAdded(false);
+      setCartMessage(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setAddingToCart(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -277,6 +328,8 @@ export default function ProductDetailPage() {
                       onClick={() => {
                         setSelectedVariant(variant);
                         setQuantity(1);
+                        setCartMessage("");
+                        setCartAdded(false);
                       }}
                       className={`border p-5 text-left transition ${
                         active
@@ -388,6 +441,7 @@ export default function ProductDetailPage() {
                         }
                         className="px-4 py-4"
                         aria-label="Decrease quantity"
+                        disabled={addingToCart}
                       >
                         <Minus size={15} />
                       </button>
@@ -404,19 +458,43 @@ export default function ProductDetailPage() {
                         }
                         className="px-4 py-4"
                         aria-label="Increase quantity"
+                        disabled={addingToCart}
                       >
                         <Plus size={15} />
                       </button>
                     </div>
 
                     <button
-                      disabled
-                      title="Cart integration will be added in the next step."
-                      className="flex flex-1 cursor-not-allowed items-center justify-center gap-3 bg-[#065617] px-6 py-4 text-sm font-semibold text-white opacity-70"
+                      onClick={handleAddToCart}
+                      disabled={addingToCart || !canPurchase}
+                      className="flex flex-1 items-center justify-center gap-3 bg-[#065617] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#044512] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <ShoppingBag size={18} />
-                      Add to cart
+
+                      {addingToCart ? "Adding..." : "Add to cart"}
                     </button>
+
+                    {/* CART MESSAGE */}
+                    {cartMessage && (
+                      <div className="w-full">
+                        <p
+                          className={`mt-2 text-sm ${
+                            cartAdded ? "text-[#065617]" : "text-red-600"
+                          }`}
+                        >
+                          {cartMessage}
+                        </p>
+
+                        {cartAdded && (
+                          <Link
+                            href="/cart"
+                            className="mt-2 inline-block text-sm font-semibold text-[#065617] underline underline-offset-4"
+                          >
+                            View Cart →
+                          </Link>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 

@@ -6,6 +6,8 @@ import mongoose, { Schema, Model } from "mongoose";
 // -----------------------------
 
 export interface IProductVariant {
+  _id: mongoose.Types.ObjectId;
+
   name: string;
   slug: string;
   sku: string;
@@ -14,10 +16,7 @@ export interface IProductVariant {
 
   originalPrice: number;
 
-// Selected offer assigned to this particular variant.
-// Global offers are handled separately by the Offer model.
-offerId?: mongoose.Types.ObjectId;
-  // salePrice?: number;
+  offerId?: mongoose.Types.ObjectId;
 
   stock: number;
   sachetWeight?: number;
@@ -26,7 +25,6 @@ offerId?: mongoose.Types.ObjectId;
   isDefault: boolean;
   isActive: boolean;
 }
-
 // -----------------------------
 // INGREDIENT INTERFACE
 // -----------------------------

@@ -56,7 +56,7 @@ export default function UserDashboard({
     const [activeTab, setActiveTab] = useState<Tab>("dashboard");
 
     const initial =
-        user.name?.trim()?.charAt(0)?.toUpperCase() || "U";
+        user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
 
     return (
         <main className="min-h-screen bg-[#f8f8f4] text-[#252b27]">
@@ -114,8 +114,8 @@ export default function UserDashboard({
                                     onClick={() => setActiveTab(item.id)}
                                     aria-current={active ? "page" : undefined}
                                     className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm transition ${active
-                                            ? "bg-[#eaf2e9] font-semibold text-[#065617]"
-                                            : "text-gray-600 hover:bg-gray-50 hover:text-[#065617]"
+                                        ? "bg-[#eaf2e9] font-semibold text-[#065617]"
+                                        : "text-gray-600 hover:bg-gray-50 hover:text-[#065617]"
                                         }`}
                                 >
                                     <Icon size={18} strokeWidth={1.8} />

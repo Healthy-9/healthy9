@@ -503,9 +503,9 @@ export default function UserDashboard({
             </section>
 
             {/* FOOTER */}
-            <footer className="border-t border-gray-200 bg-white px-5 py-7 text-center text-xs text-gray-500">
+            {/* <footer className="border-t border-gray-200 bg-white px-5 py-7 text-center text-xs text-gray-500">
                 © {new Date().getFullYear()} HEALTHY9. All rights reserved.
-            </footer>
+            </footer> */}
 
         </main>
     );

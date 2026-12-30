@@ -72,7 +72,7 @@ export default function UserDashboard({
                 </h1>
 
                 <p className="mt-2 text-sm text-gray-500">
-                    Welcome back, {user.name}. Manage your account from one place.
+                    Welcome back, {user?.name}. Manage your account from one place.
                 </p>
             </section>
 

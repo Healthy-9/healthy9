@@ -252,12 +252,12 @@ export default function UserDashboard({
 
                                     <Detail
                                         label="Account name"
-                                        value={user.name}
+                                        value={user?.name}
                                     />
 
                                     <Detail
                                         label="Registered email"
-                                        value={user.email}
+                                        value={user?.email}
                                     />
 
                                 </div>
@@ -279,12 +279,12 @@ export default function UserDashboard({
 
                                 <Detail
                                     label="Full Name"
-                                    value={user.name}
+                                    value={user?.name}
                                 />
 
                                 <Detail
                                     label="Email Address"
-                                    value={user.email}
+                                    value={user?.email}
                                 />
 
                                 <Detail

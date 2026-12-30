@@ -1,10 +1,11 @@
 
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 // import AccountDashboard from "./AccountDashboard";
 import UserDashboard from "./user-dashboard/page";
 
-export default async function AccountPage() {
+async function AccountContent() {
   const user = await getSessionUser();
 
   if (!user) {
@@ -18,5 +19,19 @@ export default async function AccountPage() {
         email: user.email,
       }}
     />
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#f8f8f4] text-sm text-gray-500">
+          Loading account...
+        </div>
+      }
+    >
+      <AccountContent />
+    </Suspense>
   );
 }

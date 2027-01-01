@@ -172,7 +172,12 @@ export default function Navbar() {
             <img
               src="/images/healthy9-logo.png"
               alt="HEALTHY9"
-              className="h-[56px] w-[105px] object-contain"
+              className="h-[56px] w-[80px] bg-blak object-contain"
+            />
+            <img
+              src="/images/LogoName.webp"
+              alt="HEALTHY9"
+              className="h-[56px] w-[205px] object-contain"
             />
           </Link>
 

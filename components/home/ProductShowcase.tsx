@@ -7,7 +7,7 @@ const products = [
     name: "Marine Collagen",
     flavour: "Mango",
     slug: "/shop/marine-collagen-mango",
-    image: "/images/marine-collagen-mango.png",
+    image: "/images/MangoV.webp",
     description:
       "5,000 mg marine collagen with hyaluronic acid, vitamin C, vitamin E, niacin and biotin. Mango flavour.",
     price: "£19.99",
@@ -19,9 +19,10 @@ const products = [
     name: "Marine Collagen",
     flavour: "Strawberry",
     slug: "/shop/marine-collagen-strawberry",
-    image: "/images/marine-collagen-strawberry.png",
+    image: "/images/StrawberryV.webp",
+    // image: "/images/NutralV.webp",
     description:
-      "5,000 mg marine collagen with hyaluronic acid, vitamin C, vitamin E, niacin and biotin. Strawberry flavour.",
+    "5,000 mg marine collagen with hyaluronic acid, vitamin C, vitamin E, niacin and biotin. Strawberry flavour.",
     price: "£19.99",
     label: "SWEET & DELICIOUS",
     accent: "bg-[#f8eaea]",
@@ -31,7 +32,7 @@ const products = [
     name: "Pure Marine Collagen",
     flavour: "Unflavoured",
     slug: "/shop/pure-marine-collagen",
-    image: "/images/pure-marine-collagen.png",
+    image: "/images/NutralV.webp",
     description:
       "8,000 mg of marine collagen and nothing else. A single ingredient, easy to add to anything.",
     price: "£19.99",
@@ -43,7 +44,7 @@ const products = [
 
 export default function ProductShowcase() {
   return (
-    <section className="bg-[#f8f8f4] px-5 py-20 md:px-10 lg:py-24">
+    <section className="bg-[#2b1d22] px-5 py-20 md:px-10 lg:py-24">
 
       <div className="mx-auto max-w-[1440px]">
 
@@ -54,7 +55,7 @@ export default function ProductShowcase() {
             FIND YOUR EVERYDAY FAVOURITE
           </span>
 
-          <h2 className="mt-4 font-serif text-4xl leading-tight text-[#252b27] sm:text-5xl">
+          <h2 className="mt-4 font-serif text-4xl leading-tight text-white sm:text-5xl">
             Choose your{" "}
             <span className="italic text-[#065617]">
               HEALTHY9
@@ -68,7 +69,7 @@ export default function ProductShowcase() {
         </div>
 
         {/* Product Cards */}
-        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-7 w-4/5 mx-auto md:grid-cols-2 lg:grid-cols-3">
 
           {products.map((product, index) => (
             <div

@@ -27,7 +27,7 @@ const trustItems = [
   },
   {
     name: "Non-GMO",
-    icon: Leaf,
+    icon: PackageCheck,
     confirmed: false,
   },
 ];
@@ -39,8 +39,8 @@ export default function TrustBar() {
   );
 
   return (
-    <section className="border-y border-[#e9e9e2] bg-white">
-      <div className="mx-auto max-w-[1440px] px-5 py-7 md:px-10 lg:py-8">
+    <section className=" bg-[#065617]">
+      <div className="w-4/5 mx-auto px-5 py-7 md:px-10 lg:py-8">
 
         <div className="grid grid-cols-2 gap-y-7 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
 
@@ -56,7 +56,7 @@ export default function TrustBar() {
                   <Icon size={19} strokeWidth={1.7} />
                 </div>
 
-                <p className="max-w-[150px] text-xs font-medium leading-5 text-[#424a43] sm:text-sm">
+                <p className="max-w-[150px] text-xs font-medium leading-5 text-white sm:text-sm">
                   {item.name}
                 </p>
               </div>

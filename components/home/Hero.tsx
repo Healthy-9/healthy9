@@ -1,14 +1,33 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
+const heroImages = [
+  "/images/downloadA.jpeg",
+  "/images/downloadB.jpeg",
+  "/images/downloadC.jpeg",
+];
+
 export default function HeroSection() {
+  const [currentImage, setCurrentImage] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImage((prev) => (prev + 1) % heroImages.length);
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section className="overflow-hidden bg-[#f8f8f4]">
       <div className="mx-auto grid min-h-[650px] max-w-[1440px] items-center gap-10 px-5 py-14 md:px-10 lg:grid-cols-2 lg:gap-8 lg:py-20">
 
         {/* Left Content */}
-        <div className="relative z-10 max-w-[590px]">
+        <div className="relative z-10 order-2 max-w-[590px] lg:order-1">
 
           {/* Small Label */}
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dce5d9] bg-white px-4 py-2 text-xs font-medium tracking-[0.15em] text-[#065617]">
@@ -92,29 +111,53 @@ export default function HeroSection() {
         </div>
 
         {/* Right Product Visual */}
-        <div className="relative mx-auto w-full max-w-[620px]">
+        <div className="relative order-1 mx-auto w-full max-w-[620px] lg:order-2">
 
           {/* Background Decoration */}
           <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-[#e4ebdc] blur-3xl" />
 
           <div className="absolute -bottom-10 -left-10 h-64 w-64 rounded-full bg-[#e9e4d8] blur-3xl" />
 
-          {/* Main Product Image */}
+          {/* Main Product Image Slider */}
           <div className="relative flex aspect-[1/1] items-center justify-center overflow-hidden rounded-[32px] bg-[#edf0e7]">
 
-            <img
-              src="/images/hero-marine-collagen.png"
-              alt="Healthy 9 Marine Collagen Mango, Strawberry and Unflavoured product boxes"
-              className="h-full w-full object-contain p-3 sm:p-6"
-            />
+            {heroImages.map((image, index) => (
+              <img
+                key={image}
+                src={image}
+                alt="Healthy 9 Marine Collagen products"
+                className={`absolute inset-0 h-full w-full object-contain p-3 transition-opacity duration-1000 sm:p-6 ${
+                  currentImage === index
+                    ? "z-10 opacity-100"
+                    : "z-0 opacity-0"
+                }`}
+              />
+            ))}
 
             {/* Bottom Gradient */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#dce5d6]/30 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-[#dce5d6]/30 to-transparent" />
+
+            {/* Slider Indicators */}
+            <div className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2">
+              {heroImages.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-label={`Show image ${index + 1}`}
+                  onClick={() => setCurrentImage(index)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    currentImage === index
+                      ? "w-6 bg-[#065617]"
+                      : "w-2 bg-[#065617]/35"
+                  }`}
+                />
+              ))}
+            </div>
 
           </div>
 
           {/* Floating Product Info Card */}
-          <div className="absolute -bottom-5 left-3 flex items-center gap-3 rounded-xl border border-[#edf0e9] bg-white p-4 shadow-xl sm:-left-6">
+          <div className="absolute -bottom-5 left-3 z-30 flex items-center gap-3 rounded-xl border border-[#edf0e9] bg-white p-4 shadow-xl sm:-left-6">
 
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eaf1e7] text-[#065617]">
               <span className="text-xl">✦</span>
@@ -132,7 +175,7 @@ export default function HeroSection() {
           </div>
 
           {/* 45 Days Highlight */}
-          <div className="absolute -right-2 top-5 flex h-[88px] w-[88px] flex-col items-center justify-center rounded-full bg-[#065617] text-center text-white shadow-lg sm:-right-5 sm:top-10 sm:h-[105px] sm:w-[105px]">
+          <div className="absolute -right-2 top-5 z-30 flex h-[88px] w-[88px] flex-col items-center justify-center rounded-full bg-[#065617] text-center text-white shadow-lg sm:-right-5 sm:top-10 sm:h-[105px] sm:w-[105px]">
 
             <span className="font-serif text-2xl sm:text-3xl">
               45

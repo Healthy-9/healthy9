@@ -21,11 +21,11 @@ export default function Home() {
        <ProductShowcase/>
        <CollagenInfo/>
        <HowToUse/>
-       <FlavouredFormula/>
-       <HonestByDesign/>
-       <FromCatchToSachet/>
+       {/* <FlavouredFormula/> */}
+       {/* <HonestByDesign/> */}
+       {/* <FromCatchToSachet/> */}
 
-       <MeetFounders/>
+       {/* <MeetFounders/> */}
        <HomeReviews/>
        <QuickFAQs/>
        <FinalCTA/>
